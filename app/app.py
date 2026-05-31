@@ -7,6 +7,7 @@ import time
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import gaussian_kde
 from watchdog.events import FileSystemEventHandler
 from watchdog.observers.polling import PollingObserver
 
@@ -57,10 +58,13 @@ class ProcessingService:
 
             scores = submission['prediction'].values
             fig, ax = plt.subplots(figsize=(10, 5))
-            ax.hist(scores, bins=60, color='steelblue', edgecolor='white', alpha=0.85)
+            x = np.linspace(0, 1, 500)
+            kde = gaussian_kde(scores)
+            ax.plot(x, kde(x), color='steelblue', linewidth=2)
+            ax.fill_between(x, kde(x), alpha=0.3, color='steelblue')
             ax.set_xlabel('Predicted Fraud Probability')
-            ax.set_ylabel('Count')
-            ax.set_title('Distribution of Predicted Fraud Scores')
+            ax.set_ylabel('Density')
+            ax.set_title('Score Density Distribution')
             ax.grid(axis='y', alpha=0.3)
             ax.axvline(np.median(scores), color='red', linestyle='--', linewidth=1.5,
                        label=f'Median: {np.median(scores):.3f}')
